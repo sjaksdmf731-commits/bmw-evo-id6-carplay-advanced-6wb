@@ -1428,6 +1428,7 @@ void mapFine(u8 *m, u32 n, const Box2 &b, int W) {
       c = w5;
     while (c > 1 && c * nl > W)
       c--;
+    c = c * 7 / 10;  // v1.4: compact lane glyphs to 70%; keep the row centred and bottom-aligned
     x0 = (W - c * nl) / 2 + i * c + (c - c * art::kLaneW / art::kLaneH) / 2;
     y0 = b.y1 - c;
     sx = sy = c;
