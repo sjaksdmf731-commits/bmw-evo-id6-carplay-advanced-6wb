@@ -1,0 +1,64 @@
+name: Build 70-percent HUD lane test package
+
+on:
+  push:
+    branches:
+      - test/hud-lane-graphic-reference
+    paths:
+      - 'src/**'
+      - 'plugin/**'
+      - 'build.sh'
+      - 'carplay-advanced.sh'
+      - '.github/workflows/build-lane70-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld zsh python3
+
+      - name: Build ARMv7 QNX plugin binaries
+        run: zsh build.sh
+
+      - name: Verify HUD installer payload
+        run: |
+          set -eu
+          for f in \
+            libCarPlayMenu-hud.so CarPlayMenu-hud.xml CarPlayMenu.manifest \
+            CarPlayMenu_ALL_Texts.zip librghook.so librghook-kombi.so \
+            librghook-most.so librghook-both.so libcpprobe.so libcpreboot.so; do
+            test -s "plugin/$f"
+          done
+          file plugin/*.so
+
+      - name: Assemble USB installer folder
+        run: |
+          set -eu
+          mkdir -p CPA_own_lane70_test
+          cp carplay-advanced.sh CPA_own_lane70_test/
+          cp -R plugin CPA_own_lane70_test/
+          cp LICENSE NOTICE CPA_own_lane70_test/
+          printf '%s\\n' \
+            'Test build: lane glyph cell size scaled to 70 percent.' \
+            'Install as iDrive 6 / HUD mode only.' \
+            'Keep the existing working package as a rollback copy.' \
+            > CPA_own_lane70_test/BUILD-NOTES.txt
+          zip -qr CPA_own_lane70_test.zip CPA_own_lane70_test
+
+      - name: Upload USB installer ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: CPA_own_lane70_test
+          path: CPA_own_lane70_test.zip
+          if-no-files-found: error
+          retention-days: 30

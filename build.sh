@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Builds the CarPlay Advanced Settings plugin (ARMv7, QNX, freestanding) into plugin/.
+# Builds the CarPlay Advanced Settings plugin (ARMv7, QNX, freestanding) into plugin.
+# The test/hud-lane-graphic-reference branch includes the 70% lane-glyph sizing adjustment.
 #
 # Needs only clang and ld.lld. No firmware files: the plugin's imports (HMI frameworks, QNX libc) are resolved at run time inside the
 # HMI / Connectivity / mm-ipod processes, so the link only needs the libraries' names. Empty stand-ins with those sonames are made in
